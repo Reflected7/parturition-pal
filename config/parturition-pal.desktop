@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Parturition Pal
+Comment=Start the ultrasonic recording kiosk
+Exec=/opt/parturition-pal/start_kiosk.sh
+Path=/opt/parturition-pal
+Icon=/opt/parturition-pal/parturition_pal_mouse_icon.png
+Terminal=false

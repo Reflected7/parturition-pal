@@ -1,0 +1,39 @@
+name: Build Parturition Pal SD image
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/build-sd-image.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl e2fsprogs parted util-linux xz-utils
+      - name: Build the SD image
+        run: |
+          mkdir -p dist
+          sudo bash image/build-image.sh "$PWD/dist"
+      - name: Verify checksum
+        working-directory: dist
+        run: sha256sum -c *.sha256
+      - name: Attach image to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "sd-image-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --target "$GITHUB_SHA" --draft --prerelease \
+            --title "Parturition Pal SD image test ${GITHUB_RUN_NUMBER}" \
+            --notes "Test build for a spare microSD card. Verify boot, touchscreen, and recording before publishing." \
+            dist/*.img.xz dist/*.img.xz.sha256
