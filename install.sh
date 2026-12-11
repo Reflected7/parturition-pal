@@ -17,7 +17,7 @@ if [[ "${1:-}" == --offline-image ]]; then
     export DEBIAN_FRONTEND=noninteractive
 fi
 apt-get update
-apt-get install -y --no-install-recommends     alsa-utils ffmpeg findutils network-manager pcmanfm procps python3     python3-numpy python3-pil python3-pil.imagetk python3-tk rfkill udisks2     util-linux
+apt-get install -y --no-remove --no-install-recommends     alsa-utils ffmpeg findutils network-manager procps python3     python3-numpy python3-pil python3-pil.imagetk python3-tk rfkill udisks2     util-linux
 install -d -m 0755 /opt/parturition-pal /etc/xdg/autostart /usr/share/applications
 install -m 0644 "$repo"/recorder/*.py "$repo"/recorder/*.png /opt/parturition-pal/
 for name in start_kiosk start_parturition_pal start_mic_test open_usv_drive; do

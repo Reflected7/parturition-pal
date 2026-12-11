@@ -11,8 +11,11 @@ if [[ "$root" == / || "$boot" == / || "$root" == "$boot" ||
 fi
 
 # Use Raspberry Pi OS's native first-boot user setup and desktop auto-login.
-test -x "$root/usr/bin/userconf"
-grep -Fq '/var/lib/userconf-pi/autologin' "$root/usr/bin/cancel-rename"
+if [[ ! -x "$root/usr/lib/userconf-pi/userconf" ]] ||
+   ! grep -Fq '/var/lib/userconf-pi/autologin' "$root/usr/bin/cancel-rename"; then
+    printf '%s\n' "Raspberry Pi OS first-boot user and auto-login support is missing." >&2
+    exit 1
+fi
 install -d -m 0755 "$root/var/lib/userconf-pi"
 touch "$root/var/lib/userconf-pi/autologin"
 
