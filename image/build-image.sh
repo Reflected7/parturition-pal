@@ -19,10 +19,11 @@ fi
 # Keep the build on the output filesystem so the completed image can be renamed into place.
 work=$(mktemp -d -- "$output_dir/.ppal-build.XXXXXXXX")
 root="$work/root"
+boot="$work/boot"
 loop=""
 resolver_staged=0
 policy_staged=0
-mkdir -- "$root"
+mkdir -- "$root" "$boot"
 
 restore_configuration() {
     if (( policy_staged )); then
@@ -43,7 +44,7 @@ restore_configuration() {
 
 unmount_root() {
     local path
-    for path in "$root/proc" "$root/dev" "$root"; do
+    for path in "$root/proc" "$root/dev" "$boot" "$root"; do
         if mountpoint -q -- "$path"; then
             umount -- "$path" || return 1
         fi
@@ -84,16 +85,19 @@ truncate -s +768M "$work/parturition-pal.img"
 parted -s "$work/parturition-pal.img" resizepart 2 100%
 loop=$(losetup --find --show --partscan -- "$work/parturition-pal.img")
 root_device="${loop}p2"
+boot_device="${loop}p1"
 for attempt in $(seq 1 10); do
-    [[ -b "$root_device" ]] && break
+    [[ -b "$root_device" && -b "$boot_device" ]] && break
     sleep 1
 done
 [[ "$(blkid -p -s TYPE -o value "$root_device")" == ext4 ]]
+[[ "$(blkid -p -s TYPE -o value "$boot_device")" == vfat ]]
 fsck_status=0
 e2fsck -pf "$root_device" || fsck_status=$?
 (( fsck_status <= 1 ))
 resize2fs "$root_device"
 mount "$root_device" "$root"
+mount "$boot_device" "$boot"
 
 # Apply only this project's files and dependencies to the vendor image.
 install -d "$root/tmp/parturition-pal-build"
@@ -116,6 +120,7 @@ chroot "$root" /usr/bin/apt-get clean
 chroot "$root" /usr/bin/python3 -c 'import tkinter, numpy; from PIL import ImageTk'
 rm -rf -- "$root/tmp/parturition-pal-build" "$root/var/lib/apt/lists/"*
 restore_configuration
+bash "$repo/image/configure-kiosk-image.sh" "$root" "$boot"
 sync
 unmount_root
 losetup -d "$loop"

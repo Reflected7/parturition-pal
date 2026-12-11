@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/workflows/build-sd-image.yml"]
+    paths: [".github/workflows/build-sd-image.yml", "image/**"]
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
       - name: Install image tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl e2fsprogs parted util-linux xz-utils
+          sudo apt-get install -y curl e2fsprogs openssl parted util-linux xz-utils
       - name: Build the SD image
         run: |
           mkdir -p dist
@@ -35,5 +35,5 @@ jobs:
           gh release create "sd-image-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --target "$GITHUB_SHA" --draft --prerelease \
             --title "Parturition Pal SD image test ${GITHUB_RUN_NUMBER}" \
-            --notes "Test build for a spare microSD card. Verify boot, touchscreen, and recording before publishing." \
+            --notes "Test build for a spare microSD card. Local login admin / admin. Test automatic kiosk launch and recording before publishing." \
             dist/*.img.xz dist/*.img.xz.sha256
