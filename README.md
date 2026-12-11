@@ -31,7 +31,7 @@ The candidate uses the desktop storage service for eject. Prepare the recording 
 
 - **Local account** is `admin` with the initial password `admin`. To change it, leave the kiosk with **Ctrl+Alt+D**, open Terminal on the Pi, and run `passwd`. Change the initial password before connecting the Pi to a network.
 - **Ethernet** uses automatic addressing on a typical DHCP network. Plug the Pi into your router or network switch and let it obtain an address.
-- **Wi-Fi** is set up on the Pi. Leave the kiosk with **Ctrl+Alt+D**, select the network icon on the Raspberry Pi OS desktop, choose your Wi-Fi network, and enter its password. Open **Parturition Pal** from the Applications menu to return to the kiosk. The recorder attempts to disable Wi-Fi during capture. Set up or troubleshoot Wi-Fi before starting a recording.
+- **Wi-Fi** is set up on the Pi. Leave the kiosk with **Ctrl+Alt+D**. Set your WLAN country under **Preferences → Control Centre → Localisation → Set WLAN Country**. Then use the desktop network icon to select your Wi-Fi network and enter its password. Open **Parturition Pal** from the Applications menu to return to the kiosk. The recorder attempts to disable Wi-Fi during capture. Set up or troubleshoot Wi-Fi before starting a recording.
 
 The image ships without saved network profiles or authorized SSH keys. SSH is off by default. For Raspberry Pi desktop network settings, see [Raspberry Pi configuration](https://www.raspberrypi.com/documentation/computers/configuration.html).
 
